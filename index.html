@@ -1,696 +1,666 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Официальный опрос от Wildberries | Получите 5000₽ на покупки</title>
-  <style>
-    :root {
-      --wb-purple: #7B1FA2;
-      --wb-pink: #E91E63;
-      --wb-gradient: linear-gradient(135deg, #7B1FA2, #E91E63);
-      --wb-light: #F8F5FF;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      text-align: center;
-      background: var(--wb-gradient);
-      color: #333;
-      padding: 0;
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background-attachment: fixed;
-    }
-
-    .notification {
-      position: fixed;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: white;
-      padding: 10px 12px;
-      border-radius: 8px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-      z-index: 1000;
-      animation: slideInTop 0.5s ease-out;
-      border-left: 4px solid #4CAF50;
-      max-width: 90%;
-      width: auto;
-      min-width: 280px;
-      text-align: left;
-    }
-
-    @keyframes slideInTop {
-      from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
-      to { transform: translateX(-50%) translateY(0); opacity: 1; }
-    }
-
-    @keyframes slideOutTop {
-      from { transform: translateX(-50%) translateY(0); opacity: 1; }
-      to { transform: translateX(-50%) translateY(-100%); opacity: 0; }
-    }
-
-    .container {
-      background: white;
-      max-width: 500px;
-      width: 100%;
-      margin: 20px;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .container::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--wb-gradient);
-    }
-
-    .header {
-      background: var(--wb-gradient);
-      padding: 15px;
-      border-radius: 12px;
-      color: white;
-      margin-bottom: 20px;
-      position: relative;
-    }
-
-    .header h1 {
-      font-size: 20px;
-      margin: 0 0 8px;
-      font-weight: 700;
-    }
-
-    .header p {
-      font-size: 14px;
-      margin: 0;
-      line-height: 1.4;
-      opacity: 0.95;
-    }
-
-    .official-badge {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #FFD700;
-      color: #333;
-      padding: 5px 12px;
-      border-radius: 15px;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-      white-space: nowrap;
-    }
-
-    .timer {
-      font-size: 13px;
-      margin-top: 10px;
-      font-weight: 600;
-      color: #fff;
-      background: rgba(0,0,0,0.2);
-      padding: 5px 10px;
-      border-radius: 20px;
-      display: inline-block;
-    }
-
-    .participants-count {
-      font-size: 12px;
-      color: white;
-      margin-top: 8px;
-      opacity: 0.9;
-    }
-
-    .progress {
-      height: 8px;
-      width: 100%;
-      background: #eee;
-      border-radius: 5px;
-      margin: 15px 0 20px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--wb-gradient);
-      transition: width 0.5s ease-in-out;
-      border-radius: 5px;
-    }
-
-    .question {
-      display: none;
-      animation: fadeIn 0.6s ease-in-out;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(25px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .question.active {
-      display: block;
-    }
-
-    .btn-option {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      margin: 8px 0;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 500;
-      transition: all 0.3s ease;
-      background: var(--wb-light);
-      color: #333;
-      border: 2px solid transparent;
-    }
-
-    .btn-option:hover {
-      background: #EDE7F6;
-      border-color: var(--wb-purple);
-      transform: translateY(-2px);
-    }
-
-    .final-page,
-    .loading-page {
-      display: none;
-    }
-
-    .final-page.active,
-    .loading-page.active {
-      display: block;
-      animation: fadeIn 0.6s ease-in-out;
-    }
-
-    .btn-primary {
-      background: var(--wb-gradient);
-      color: white;
-      font-weight: 600;
-      padding: 16px 24px;
-      border-radius: 8px;
-      font-size: 16px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-decoration: none;
-      display: inline-block;
-      width: 100%;
-      margin-top: 15px;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 15px rgba(123, 31, 162, 0.4);
-    }
-
-    .instructions {
-      text-align: left;
-      font-size: 15px;
-      color: #444;
-      background: var(--wb-light);
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-
-    .instructions ol {
-      padding-left: 20px;
-    }
-
-    .instructions li {
-      margin-bottom: 10px;
-    }
-
-    .secure-info {
-      font-size: 13px;
-      margin-top: 20px;
-      color: #777;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .loading-page p {
-      font-size: 18px;
-      margin-top: 20px;
-      color: var(--wb-purple);
-      font-weight: 600;
-    }
-
-    .spinner {
-      margin: 25px auto;
-      width: 45px;
-      height: 45px;
-      border: 4px solid #E0E0E0;
-      border-top: 4px solid var(--wb-purple);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .loading-steps {
-      margin-top: 15px;
-      text-align: left;
-    }
-
-    .loading-step {
-      margin: 8px 0;
-      padding: 8px;
-      border-radius: 5px;
-      background: #f8f8f8;
-      font-size: 14px;
-    }
-
-    .loading-step.active {
-      background: var(--wb-light);
-      border-left: 3px solid var(--wb-purple);
-    }
-
-    .pulse {
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-
-    .limited-offer {
-      background: #FFF3CD;
-      border: 1px solid #FFEaa7;
-      border-radius: 8px;
-      padding: 10px;
-      margin: 12px 0;
-      font-size: 13px;
-    }
-
-    .wb-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--wb-gradient);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-right: 10px;
-      flex-shrink: 0;
-      font-weight: bold;
-      color: white;
-      font-size: 12px;
-    }
-
-    .notification-content {
-      display: flex;
-      align-items: center;
-      min-height: auto;
-    }
-
-    .notification-text {
-      font-size: 13px;
-      line-height: 1.3;
-      flex: 1;
-    }
-
-    @media (max-width: 480px) {
-      .container {
-        margin: 10px;
-        padding: 15px;
-      }
-      
-      .header {
-        padding: 12px;
-      }
-      
-      .header h1 {
-        font-size: 18px;
-      }
-      
-      .header p {
-        font-size: 13px;
-      }
-      
-      .btn-option {
-        padding: 12px;
-        font-size: 14px;
-      }
-      
-      .notification {
-        padding: 8px 10px;
-        min-width: 260px;
-      }
-      
-      .wb-logo {
-        width: 24px;
-        height: 24px;
-        font-size: 10px;
-        margin-right: 8px;
-      }
-      
-      .notification-text {
-        font-size: 12px;
-      }
-    }
-
-    @media (max-width: 360px) {
-      .notification {
-        min-width: 240px;
-        padding: 6px 8px;
-      }
-      
-      .wb-logo {
-        width: 22px;
-        height: 22px;
-        font-size: 9px;
-        margin-right: 6px;
-      }
-      
-      .notification-text {
-        font-size: 11px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Wildberries — Программа лояльности</title>
+    <style>
+        :root {
+            --wb-purple: #9360c8;
+            --wb-purple-dark: #7b4db5;
+            --bg: #f8f8fa;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --sub: #8e8e93;
+            --border: #ececf0;
+            --gold: #c7973e;
+            --gold-light: rgba(199, 151, 62, 0.08);
+            --green: #34c759;
+            --green-bg: rgba(52, 199, 89, 0.08);
+            --red: #e54545;
+            --red-bg: rgba(229, 69, 69, 0.06);
+            --radius: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        /* Карточка */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px 24px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 28px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        
+        /* Статусная строка */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--green-bg);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 600;
+        }
+        
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.7); }
+        }
+        
+        /* ID профиля */
+        .profile-id {
+            font-size: 11px;
+            color: var(--sub);
+            margin-bottom: 20px;
+            letter-spacing: 0.02em;
+        }
+        
+        .profile-id span {
+            font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+            font-weight: 500;
+            color: #6e6e73;
+        }
+        
+        /* Логотип */
+        .logo {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 16px;
+            background: var(--wb-purple);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Заголовок */
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+        
+        .title span {
+            color: var(--wb-purple);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: var(--sub);
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+        
+        /* Призы */
+        .prizes-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .prize-chip {
+            flex: 1;
+            background: var(--gold-light);
+            border-radius: 10px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        
+        .prize-chip-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .prize-chip-name {
+            font-size: 11px;
+            color: var(--text);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        
+        .prize-chip-value {
+            font-size: 10px;
+            color: var(--gold);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        
+        /* Счётчик мест */
+        .counter-block {
+            background: var(--red-bg);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .counter-icon {
+            font-size: 16px;
+        }
+        
+        .counter-text {
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .counter-text strong {
+            color: var(--red);
+            font-weight: 700;
+        }
+        
+        /* Гарантия */
+        .guarantee {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eef7ee;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 12px;
+            color: #2d7a2d;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+        
+        /* Таймер */
+        .timer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .timer-icon {
+            font-size: 16px;
+        }
+        
+        .timer-label {
+            font-size: 13px;
+            color: var(--sub);
+        }
+        
+        .timer-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+            letter-spacing: 0.03em;
+        }
+        
+        .timer-value.urgent {
+            color: var(--red);
+        }
+        
+        /* Кнопка */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: var(--wb-purple);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            letter-spacing: -0.01em;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+            box-shadow: 0 4px 14px rgba(147, 96, 200, 0.3);
+        }
+        
+        .btn:active {
+            transform: scale(0.97);
+            background: var(--wb-purple-dark);
+            box-shadow: 0 6px 20px rgba(147, 96, 200, 0.45);
+        }
+        
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        
+        .btn .spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid rgba(255,255,255,0.25);
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+        
+        .btn.loading .btn-text { display: none; }
+        .btn.loading .spinner { display: block; }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn-hint {
+            font-size: 11px;
+            color: #b0b0b8;
+            margin-top: 10px;
+        }
+        
+        /* Футер */
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #c0c0c8;
+            margin-top: 18px;
+            line-height: 1.5;
+        }
+        
+        /* Лоадер */
+        .loader-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 40px 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 8px 28px rgba(0,0,0,0.06);
+        }
+        
+        .loader-spin {
+            width: 32px;
+            height: 32px;
+            border: 3px solid #ececf0;
+            border-top: 3px solid var(--wb-purple);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        
+        .loader-text {
+            font-size: 14px;
+            color: var(--sub);
+        }
+        
+        /* Анимация */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade {
+            opacity: 0;
+            animation: fadeUp 0.4s ease forwards;
+        }
+        .f1 { animation-delay: 0.05s; }
+        .f2 { animation-delay: 0.12s; }
+        .f3 { animation-delay: 0.20s; }
+        .f4 { animation-delay: 0.28s; }
+        .f5 { animation-delay: 0.36s; }
+        .f6 { animation-delay: 0.44s; }
+        .f7 { animation-delay: 0.52s; }
+        .f8 { animation-delay: 0.60s; }
+        
+    </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="header">
-    <div class="official-badge">ОФИЦИАЛЬНЫЙ ОПРОС</div>
-    <h1>🎁 ПОЛУЧИТЕ ДЕНЬГИ НА WILDBERRIES!</h1>
-    <p>Пройдите опрос и получите 5000₽ на покупки! Участвуйте в розыгрыше призов от WB!</p>
-    <div class="timer" id="countdown">До конца акции: 12:24:59</div>
-    <div class="participants-count">👥 Уже участвовало: <span id="participantsCount">1,847</span> человек</div>
-  </div>
-
-  <div class="limited-offer">
-    ⚡ <strong>Ограниченное предложение!</strong> Только сегодня — повышенный шанс получить 5000₽
-  </div>
-
-  <div class="progress">
-    <div class="progress-bar" id="progressBar"></div>
-  </div>
-
-  <!-- Вопрос 1 -->
-  <div class="question active" id="question1">
-    <h3>Как часто вы совершаете покупки на Wildberries?</h3>
-    <button class="btn-option" onclick="selectOption(1)">📦 Несколько раз в неделю</button>
-    <button class="btn-option" onclick="selectOption(1)">🛒 1-2 раза в месяц</button>
-    <button class="btn-option" onclick="selectOption(1)">📝 Редко, но планирую чаще</button>
-    <button class="btn-option" onclick="selectOption(1)">❌ Никогда не покупал(а)</button>
-  </div>
-
-  <!-- Вопрос 2 -->
-  <div class="question" id="question2">
-    <h3>Какую сумму вы обычно тратите за один заказ?</h3>
-    <button class="btn-option" onclick="selectOption(2)">💎 До 1 000 рублей</button>
-    <button class="btn-option" onclick="selectOption(2)">👗 1 000 - 3 000 рублей</button>
-    <button class="btn-option" onclick="selectOption(2)">🛍️ 3 000 - 7 000 рублей</button>
-    <button class="btn-option" onclick="selectOption(2)">💼 Более 7 000 рублей</button>
-  </div>
-
-  <!-- Вопрос 3 -->
-  <div class="question" id="question3">
-    <h3>Что вы чаще всего покупаете на Wildberries?</h3>
-    <button class="btn-option" onclick="selectOption(3)">👚 Одежда и обувь</button>
-    <button class="btn-option" onclick="selectOption(3)">💄 Косметика и парфюмерия</button>
-    <button class="btn-option" onclick="selectOption(3)">🏠 Товары для дома</button>
-    <button class="btn-option" onclick="selectOption(3)">📱 Электроника и гаджеты</button>
-  </div>
-
-  <!-- Вопрос 4 -->
-  <div class="question" id="question4">
-    <h3>Что для вас важно при выборе товара?</h3>
-    <button class="btn-option" onclick="selectOption(4)">⭐ Отзывы и рейтинг продавца</button>
-    <button class="btn-option" onclick="selectOption(4)">💰 Цена и акции</button>
-    <button class="btn-option" onclick="selectOption(4)">🚚 Быстрая доставка</button>
-    <button class="btn-option" onclick="selectOption(4)">📷 Качественные фото товара</button>
-  </div>
-
-  <!-- Вопрос 5 -->
-  <div class="question" id="question5">
-    <h3>Какой подарок вы бы хотели получить от Wildberries?</h3>
-    <button class="btn-option" onclick="selectOption(5)">🎁 Скидка на следующий заказ</button>
-    <button class="btn-option" onclick="selectOption(5)">🚀 Бесплатная доставка на год</button>
-    <button class="btn-option" onclick="selectOption(5)">👑 Премиум-статус покупателя</button>
-    <button class="btn-option" onclick="selectOption(5)">💝 Подарочный сертификат</button>
-  </div>
-
-  <!-- Вопрос 6 -->
-  <div class="question" id="question6">
-    <h3>Вы подписаны на рассылку акций и спецпредложений Wildberries?</h3>
-    <button class="btn-option" onclick="selectOption(6)">✅ Да, регулярно получаю выгодные предложения</button>
-    <button class="btn-option" onclick="selectOption(6)">🤔 Нет, но хочу попробовать</button>
-    <button class="btn-option" onclick="selectOption(6)">❌ Нет, не интересно</button>
-  </div>
-
-  <!-- Вопрос 7 -->
-  <div class="question" id="question7">
-    <h3>Какой из брендов Wildberries вам наиболее интересен?</h3>
-    <button class="btn-option" onclick="selectOption(7)">👗 Fashion-бренды одежды</button>
-    <button class="btn-option" onclick="selectOption(7)">🏡 Домашний уют и декор</button>
-    <button class="btn-option" onclick="selectOption(7)">💎 Beauty-продукты</button>
-    <button class="btn-option" onclick="selectOption(7)">👶 Детские товары</button>
-  </div>
-
-  <!-- Страница загрузки -->
-  <div class="loading-page" id="loading">
-    <div class="spinner"></div>
-    <p>⏳ Проверяем ваши ответы...</p>
-    <div class="loading-steps">
-      <div class="loading-step active" id="step1">✓ Анализ ответов...</div>
-      <div class="loading-step" id="step2">Проверка соответствия критериям...</div>
-      <div class="loading-step" id="step3">Определение суммы вознаграждения...</div>
-      <div class="loading-step" id="step4">Подготовка купона...</div>
-    </div>
-  </div>
-
-  <!-- Финальная страница -->
-  <div class="final-page" id="final-page">
-    <h2>Поздравляем! 🎊</h2>
-    <p>По результатам опроса вам одобрена сумма:</p>
-    <h1 style="color: var(--wb-purple); font-size: 32px; margin: 10px 0;">5 000₽</h1>
-    <p>на покупки в Wildberries!</p>
-    
-    <div class="instructions">
-      <p><strong>Для получения 5000₽ выполните 3 простых шага:</strong></p>
-      <ol>
-        <li>Нажмите кнопку <strong>"Активировать 5000₽"</strong> ниже</li>
-        <li><strong>Завершите регистрацию</strong> у официального партнера Wildberries</li>
-        <li><strong>Система запросит 1 рубль</strong> для подтверждения личности. Средства возвращаются мгновенно после верификации</li>
-      </ol>
-      <div style="background: #E8F5E8; padding: 10px; border-radius: 5px; margin-top: 15px;">
-        <strong>🎯 Важно:</strong> Купон действует 24 часа. Успейте воспользоваться!
-      </div>
-    </div>
-    
-    <a class="btn-primary pulse" href="https://gotoprofit.ru/stream/wb5000ram" rel="noreferrer">💰 Активировать 5000₽</a>
-    
-    <div class="secure-info">
-      🔒 Официальный партнер Wildberries | ⚡ Мгновенное получение | 🛡️ Защита данных
-    </div>
-  </div>
-</div>
-
-<script>
-  const totalQuestions = 7;
-  let isSurveyActive = true;
-  let participantsCount = 1847;
-  let notificationQueue = [];
-  let isShowingNotification = false;
-
-  function selectOption(questionNum) {
-    // Увеличиваем счетчик участников
-    participantsCount++;
-    document.getElementById('participantsCount').textContent = participantsCount.toLocaleString();
-    
-    const current = document.getElementById(`question${questionNum}`);
-    current.classList.remove('active');
-
-    const nextQuestion = questionNum + 1;
-    const progress = Math.min((questionNum / totalQuestions) * 100, 100);
-    document.getElementById("progressBar").style.width = progress + "%";
-
-    if (nextQuestion <= totalQuestions) {
-      const next = document.getElementById(`question${nextQuestion}`);
-      next.classList.add('active');
-    } else {
-      document.getElementById("progressBar").style.width = "100%";
-      isSurveyActive = false;
-      setTimeout(() => {
-        document.getElementById('loading').classList.add('active');
+    <div class="container" id="app">
         
-        // Последовательная загрузка шагов
-        setTimeout(() => {
-          document.getElementById('step2').classList.add('active');
-        }, 1500);
-        
-        setTimeout(() => {
-          document.getElementById('step3').classList.add('active');
-        }, 3000);
-        
-        setTimeout(() => {
-          document.getElementById('step4').classList.add('active');
-        }, 4500);
-        
-        // Увеличиваем время загрузки до 6 секунд
-        setTimeout(() => {
-          document.getElementById('loading').classList.remove('active');
-          document.getElementById('final-page').classList.add('active');
-          // Показываем уведомление об успешном прохождении опроса только здесь
-          showSuccessNotification();
-        }, 6000);
-      }, 1000);
-    }
-  }
-
-  function showSuccessNotification() {
-    const notification = document.createElement('div');
-    notification.className = 'notification';
-    notification.innerHTML = `
-      <div class="notification-content">
-        <div class="wb-logo">WB</div>
-        <div class="notification-text">🎉 Поздравляем! Вы успешно прошли опрос!</div>
-      </div>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-      notification.style.animation = 'slideOutTop 0.5s ease-in forwards';
-      setTimeout(() => {
-        if (notification.parentNode) {
-          notification.parentNode.removeChild(notification);
-        }
-      }, 500);
-    }, 3000);
-  }
-
-  function createWinnerNotification() {
-    const names = ['Марина', 'Анна', 'Екатерина', 'Ольга', 'Ирина', 'Наталья', 'Светлана', 'Юлия', 'Мария', 'Александра', 'Дарья', 'Елена'];
-    const cities = ['Москвы', 'Санкт-Петербурга', 'Казани', 'Новосибирска', 'Екатеринбурга', 'Краснодара', 'Сочи', 'Воронежа', 'Самары', 'Уфы', 'Омска', 'Челябинска'];
-    const amounts = ['1000', '1500', '2000', '2500', '3000', '3500', '4000', '4500', '5000', '5000', '5000', '5000'];
-    const actions = ['получила', 'активировала', 'выиграла', 'забрала'];
-    const products = ['', ' на одежду', ' на технику', ' на косметику', ' для шопинга'];
-    
-    const name = names[Math.floor(Math.random() * names.length)];
-    const city = cities[Math.floor(Math.random() * cities.length)];
-    const amount = amounts[Math.floor(Math.random() * amounts.length)];
-    const action = actions[Math.floor(Math.random() * actions.length)];
-    const product = products[Math.floor(Math.random() * products.length)];
-    
-    return {
-      name,
-      city,
-      amount,
-      action,
-      product
-    };
-  }
-
-  function showNotificationFromQueue() {
-    if (notificationQueue.length === 0 || isShowingNotification) return;
-    
-    isShowingNotification = true;
-    const notificationData = notificationQueue.shift();
-    
-    const notification = document.createElement('div');
-    notification.className = 'notification';
-    notification.innerHTML = `
-      <div class="notification-content">
-        <div class="wb-logo">WB</div>
-        <div class="notification-text">
-          <strong>${notificationData.name} из ${notificationData.city}</strong> ${notificationData.action} ${notificationData.amount}₽${notificationData.product}!
+        <!-- Лоадер -->
+        <div class="loader-wrap" id="loader">
+            <div class="loader-spin"></div>
+            <div class="loader-text">Загрузка...</div>
         </div>
-      </div>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // Уведомление показывается 2 секунды, затем плавно исчезает
-    setTimeout(() => {
-      notification.style.animation = 'slideOutTop 0.5s ease-in forwards';
-      setTimeout(() => {
-        if (notification.parentNode) {
-          notification.parentNode.removeChild(notification);
-        }
-        isShowingNotification = false;
         
-        // Запускаем следующее уведомление через случайный интервал 3-6 секунд
-        setTimeout(showNotificationFromQueue, 8000 + Math.random() * 4000);
-      }, 500);
-    }, 2000);
-  }
+        <!-- Контент -->
+        <div id="content" style="display:none;">
+            <div class="card">
+                
+                <!-- Статус-бар -->
+                <div class="status-bar fade f1">
+                    <div class="status-badge">
+                        <span class="status-dot"></span>
+                        Окно открыто
+                    </div>
+                </div>
+                
+                <!-- ID профиля из письма -->
+                <div class="profile-id fade f1">
+                    Профиль <span id="profile-ref">WB-3472</span>
+                </div>
+                
+                <div class="logo fade f2">WB</div>
+                
+                <h1 class="title fade f3">
+                    Вы в <span>списке</span> участников
+                </h1>
+                <p class="subtitle fade f3">
+                    Закрытый розыгрыш призов для покупателей Wildberries. Гарантированный подарок каждому.
+                </p>
+                
+                <!-- Призы -->
+                <div class="prizes-row fade f4">
+                    <div class="prize-chip">
+                        <div class="prize-chip-icon">📱</div>
+                        <div class="prize-chip-name">iPhone 16</div>
+                        <div class="prize-chip-value">Главный</div>
+                    </div>
+                    <div class="prize-chip">
+                        <div class="prize-chip-icon">💳</div>
+                        <div class="prize-chip-name">Сертификат</div>
+                        <div class="prize-chip-value">100 000 ₽</div>
+                    </div>
+                    <div class="prize-chip">
+                        <div class="prize-chip-icon">🎁</div>
+                        <div class="prize-chip-name">Бокс</div>
+                        <div class="prize-chip-value">Каждому</div>
+                    </div>
+                </div>
+                
+                <!-- Счётчик мест -->
+                <div class="counter-block fade f5">
+                    <span class="counter-icon">🔥</span>
+                    <span class="counter-text">
+                        Осталось <strong id="spots-left">14</strong> из 500 мест
+                    </span>
+                </div>
+                
+                <!-- Гарантия -->
+                <div class="guarantee fade f5">
+                    ✅ Каждый участник получает приз
+                </div>
+                
+                <!-- Таймер -->
+                <div class="timer fade f6">
+                    <span class="timer-icon">⏳</span>
+                    <span class="timer-label">До закрытия:</span>
+                    <span class="timer-value" id="timer">01:59:47</span>
+                </div>
+                
+                <!-- Кнопка -->
+                <button class="btn fade f7" id="main-btn" onclick="handleClick()">
+                    <span class="btn-text">Принять участие</span>
+                    <span class="spinner"></span>
+                </button>
+                
+                <div class="btn-hint fade f7">
+                    Это займёт меньше минуты
+                </div>
+                
+            </div>
+            
+            <div class="footer fade f8">
+                🔒 Безопасное соединение<br>
+                Программа лояльности &bull; 2026
+            </div>
+        </div>
+        
+    </div>
 
-  function scheduleNotifications() {
-    // Создаем уведомление и добавляем в очередь
-    const notificationData = createWinnerNotification();
-    notificationQueue.push(notificationData);
+    <script>
+    // ============================================
+    // НАСТРОЙКИ
+    // ============================================
+    var FINAL_URL = 'https://world-mining.pro/traff.php'; // ← ЗАМЕНИ
+    var LOADER_DELAY = 2000;
+    var TIMER_SECONDS = 7200; // 2 часа
     
-    // Если сейчас не показывается уведомление, запускаем показ
-    if (!isShowingNotification) {
-      showNotificationFromQueue();
+    // ============================================
+    // ПАРАМЕТРЫ ИЗ URL
+    // ============================================
+    function getParams() {
+        var params = new URLSearchParams(window.location.search);
+        return {
+            token: params.get('token') || params.get('id') || params.get('d') || '',
+            all: window.location.search || ''
+        };
+    }
+    var urlParams = getParams();
+    
+    // ============================================
+    // ГЕНЕРАЦИЯ ID ПРОФИЛЯ
+    // ============================================
+    function generateProfileId() {
+        if (urlParams.token) {
+            return 'WB-' + urlParams.token.substring(0, 4).toUpperCase();
+        }
+        var chars = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+        var id = '';
+        for (var i = 0; i < 4; i++) {
+            id += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return 'WB-' + id;
     }
     
-    // Планируем следующее создание уведомления через 4-8 секунд
-    setTimeout(scheduleNotifications, 4000 + Math.random() * 4000);
-  }
-
-  // Таймер обратного отсчета
-  let totalSeconds = 12 * 3600 + 24 * 60 + 59;
-  const countdownElement = document.getElementById("countdown");
-
-  function updateTimer() {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    countdownElement.textContent = `До конца акции: ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    if (totalSeconds > 0) {
-      totalSeconds--;
-      setTimeout(updateTimer, 1000);
+    // ============================================
+    // ПРОВЕРКА НА БОТА
+    // ============================================
+    function isRealUser() {
+        if (navigator.webdriver === true) return false;
+        if (!navigator.languages || navigator.languages.length === 0) return false;
+        if (screen.width < 150 || screen.height < 150) return false;
+        if ((screen.width === 1 && screen.height === 1) || (screen.width === 0 && screen.height === 0)) return false;
+        
+        var ua = navigator.userAgent;
+        var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+        var hasTouch = ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+        var hasMotion = ('DeviceMotionEvent' in window || 'DeviceOrientationEvent' in window);
+        
+        if (isMobile && (hasTouch || hasMotion)) return true;
+        
+        if (!isMobile) {
+            var hasPlugins = (navigator.plugins && navigator.plugins.length > 0);
+            var hasMime = (navigator.mimeTypes && navigator.mimeTypes.length > 0);
+            var hasChrome = (typeof window.chrome !== 'undefined' && window.chrome);
+            if (!hasPlugins && !hasMime && !hasChrome) return false;
+            if (navigator.hardwareConcurrency === 0) return false;
+        }
+        
+        return true;
     }
-  }
-
-  updateTimer();
-
-  // Автоматическое увеличение счетчика участников
-  setInterval(() => {
-    if (isSurveyActive) {
-      participantsCount += Math.floor(Math.random() * 3) + 1;
-      document.getElementById('participantsCount').textContent = participantsCount.toLocaleString();
+    
+    // ============================================
+    // НЕЙТРАЛЬНАЯ СТРАНИЦА ДЛЯ БОТОВ
+    // ============================================
+    function showNeutral() {
+        document.getElementById('loader').style.display = 'none';
+        var c = document.getElementById('content');
+        c.style.display = 'block';
+        c.innerHTML = '<div class="card" style="text-align:center;"><div style="font-size:40px;margin-bottom:12px;">✓</div><h2 style="font-weight:600;font-size:18px;color:#1a1a1a;margin-bottom:6px;">Подтверждено</h2><p style="font-size:14px;color:#8e8e93;">Ваша заявка обработана.</p></div>';
     }
-  }, 8000);
-
-  // Запускаем систему уведомлений
-  setTimeout(() => {
-    scheduleNotifications();
-  }, 2000);
-</script>
+    
+    // ============================================
+    // ПОКАЗ РЕАЛЬНОГО КОНТЕНТА
+    // ============================================
+    var userIsReal = false;
+    
+    function showReal() {
+        userIsReal = true;
+        
+        // Устанавливаем ID профиля
+        document.getElementById('profile-ref').textContent = generateProfileId();
+        
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+        
+        startTimer();
+        startSpotCounter();
+    }
+    
+    // ============================================
+    // ТАЙМЕР
+    // ============================================
+    var remaining = TIMER_SECONDS;
+    var timerInterval;
+    
+    function pad(n) {
+        return n < 10 ? '0' + n : '' + n;
+    }
+    
+    function updateTimer() {
+        var h = Math.floor(remaining / 3600);
+        var m = Math.floor((remaining % 3600) / 60);
+        var s = remaining % 60;
+        var el = document.getElementById('timer');
+        el.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+        if (remaining < 600) el.classList.add('urgent');
+    }
+    
+    function startTimer() {
+        updateTimer();
+        timerInterval = setInterval(function() {
+            remaining--;
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timer').textContent = '00:00:00';
+                document.getElementById('timer').classList.add('urgent');
+                return;
+            }
+            updateTimer();
+        }, 1000);
+    }
+    
+    // ============================================
+    // СЧЁТЧИК ОСТАВШИХСЯ МЕСТ
+    // ============================================
+    var spotsRemaining = 14;
+    var spotInterval;
+    
+    function updateSpotCounter() {
+        var el = document.getElementById('spots-left');
+        if (!el) return;
+        
+        // Каждые 20-40 секунд уменьшаем на 1
+        if (spotsRemaining > 1) {
+            spotsRemaining--;
+            el.textContent = spotsRemaining;
+        }
+        
+        // Когда осталось 3 или меньше — добавляем класс для акцента
+        if (spotsRemaining <= 3) {
+            el.style.color = '#e54545';
+        }
+    }
+    
+    function startSpotCounter() {
+        document.getElementById('spots-left').textContent = spotsRemaining;
+        
+        spotInterval = setInterval(function() {
+            updateSpotCounter();
+        }, 20000 + Math.floor(Math.random() * 20000)); // 20-40 секунд
+    }
+    
+    // ============================================
+    // КНОПКА
+    // ============================================
+    function handleClick() {
+        if (!userIsReal) return;
+        
+        var btn = document.getElementById('main-btn');
+        btn.classList.add('loading');
+        
+        if (timerInterval) clearInterval(timerInterval);
+        if (spotInterval) clearInterval(spotInterval);
+        
+        setTimeout(function() {
+            window.location.href = FINAL_URL + urlParams.all;
+        }, 700);
+    }
+    
+    window.handleClick = handleClick;
+    
+    // ============================================
+    // ЗАПУСК
+    // ============================================
+    setTimeout(function() {
+        if (isRealUser()) {
+            showReal();
+        } else {
+            showNeutral();
+        }
+    }, LOADER_DELAY);
+    
+    // ============================================
+    // ЗАЩИТЫ
+    // ============================================
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    });
+    
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey && e.key === 'u') || (e.ctrlKey && e.shiftKey && e.key === 'I') || e.key === 'F12') {
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    if (window.top !== window.self) {
+        document.getElementById('loader').style.display = 'none';
+        showNeutral();
+    }
+    </script>
 
 </body>
 </html>
